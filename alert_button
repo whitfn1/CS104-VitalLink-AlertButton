@@ -1,0 +1,31 @@
+import RPi.GPIO as GPIO
+import time
+import requests
+
+BOT_TOKEN = "8644933076:AAGr-VY9Db9kCJrnTnvRyKXAsTMumsoLunk"
+CHAT_ID = "8560973759"
+TELEGRAM_URL = f"https://api.telegram.org/bot8644933076:AAGr-VY9Db9kCJrnTnvRyKXAsTMumsoLunk/sendMessage"
+
+BUTTON_PIN = 17
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(BUTTON_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+
+print("Waiting for button press...")
+
+def send_telegram_message(text):
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": text
+    }
+    requests.post(TELEGRAM_URL, data=payload)
+
+try:
+    while True:
+        if GPIO.input(BUTTON_PIN) == GPIO.LOW:
+            print("Someone pressed the alert button!")
+            send_telegram_message("Someone pressed the alert button!")
+            time.sleep(1)  # debounce
+        time.sleep(0.1)
+
+except KeyboardInterrupt:
+    GPIO.cleanup()
